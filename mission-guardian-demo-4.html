@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Mission Guardian AI — عرض المفهوم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-void:#0A0D0F; --bg-panel:#12171A; --bg-raised:#161C20; --bg-raised2:#1B2226;
+    --border:#232B2F;
+    --text-primary:#E7EEF0; --text-muted:#87979D; --text-dim:#5B6A6F;
+    --teal:#2FD6C0; --teal-dim:#173A36; --teal-line:#2A5E56;
+    --red:#FF4D4D; --red-dim:#3A1414; --red-line:#6B2A2A;
+    --blue:#4FA8E8; --blue-dim:#132A3A; --blue-line:#2A5470;
+    --amber:#E8A33D; --amber-dim:#3A2C13;
+    --mono:'IBM Plex Mono', monospace; --arabic:'IBM Plex Sans Arabic', sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    background:radial-gradient(ellipse 1400px 700px at 50% -15%, #101619 0%, var(--bg-void) 55%);
+    color:var(--text-primary); font-family:var(--arabic); min-height:100vh; overflow-x:hidden;
+  }
+  body::before{
+    content:''; position:fixed; inset:0;
+    background-image:linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px);
+    background-size:34px 34px; pointer-events:none; z-index:0;
+  }
+
+  /* ===== TOP BAR ===== */
+  .topbar{ position:sticky; top:0; z-index:10; padding:14px 18px; border-bottom:1px solid var(--border);
+    background:rgba(10,13,15,0.95); backdrop-filter:blur(8px); }
+  .topbar-row{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;}
+  .brand{display:flex; align-items:center; gap:10px;}
+  .brand .icon{width:32px; height:32px; border-radius:8px; background:linear-gradient(155deg, var(--teal-dim), var(--bg-raised)); border:1px solid var(--teal-line); display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+  .brand .icon svg{width:17px; height:17px;}
+  .brand .en{font-family:var(--mono); font-size:11px; font-weight:600; letter-spacing:2px; color:var(--text-dim);}
+  .brand h1{font-size:15px; font-weight:700; margin-top:1px;}
+  .page-indicator{font-family:var(--mono); font-size:11.5px; color:var(--teal); background:var(--teal-dim); border:1px solid var(--teal-line); padding:6px 12px; border-radius:20px; flex-shrink:0;}
+  .nav-row{display:flex; gap:8px; margin-top:12px;}
+  .nav-btn{
+    flex:1; font-family:var(--arabic); font-size:13.5px; font-weight:700; padding:13px 14px; border-radius:9px;
+    border:1px solid var(--border); background:var(--bg-raised2); color:var(--text-primary); cursor:pointer;
+    min-height:46px; touch-action:manipulation; transition:transform .1s, border-color .15s;
+  }
+  .nav-btn:active{transform:scale(0.97);}
+  .nav-btn.primary{background:linear-gradient(155deg,#1E6B60,#164F47); border-color:var(--teal-line); color:#DFFFF9;}
+  .nav-btn:disabled{opacity:.3;}
+
+  /* ===== PAGES ===== */
+  .page{ display:none; position:relative; z-index:2; padding:16px 16px 30px; }
+  .page.active{ display:block; }
+  .page-title{font-size:17px; font-weight:700; margin-bottom:4px;}
+  .page-sub{font-size:12.5px; color:var(--text-muted); line-height:1.55; margin-bottom:14px; max-width:640px;}
+
+  .cols{ display:flex; gap:14px; overflow-x:auto; scroll-snap-type:x proximity; -webkit-overflow-scrolling:touch; padding-bottom:4px;}
+  .cols .col{ flex:0 0 86vw; scroll-snap-align:start; }
+  @media(min-width:880px){ .cols{overflow-x:visible;} .cols .col{flex:1 1 0;} }
+
+  .col{
+    background:linear-gradient(180deg, var(--bg-panel), var(--bg-raised));
+    border-radius:12px; overflow:hidden; display:flex; flex-direction:column; min-height:420px;
+  }
+  .col.attacker{border:1px solid var(--red-line);}
+  .col.fleet{border:1px solid var(--blue-line);}
+  .col.guardian{border:1px solid var(--teal-line);}
+  .col-head{padding:12px 14px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:9px;}
+  .tag{font-family:var(--mono); font-size:9px; letter-spacing:1.2px; padding:3px 8px; border-radius:20px; text-transform:uppercase;}
+  .attacker .tag{background:var(--red-dim); color:var(--red); border:1px solid var(--red-line);}
+  .fleet .tag{background:var(--blue-dim); color:var(--blue); border:1px solid var(--blue-line);}
+  .guardian .tag{background:var(--teal-dim); color:var(--teal); border:1px solid var(--teal-line);}
+  .col-head h3{font-size:14px; font-weight:700;}
+  .col-body{padding:13px 14px; flex:1; display:flex; flex-direction:column; gap:11px;}
+
+  .map-wrap{background:var(--bg-void); border:1px solid var(--border); border-radius:8px; padding:6px; flex-shrink:0;}
+  svg{display:block; width:100%; height:auto;}
+  .grid-line{stroke:rgba(255,255,255,0.05); stroke-width:1;}
+  .site-dot{fill:none; stroke:var(--text-dim); stroke-width:1; stroke-dasharray:2 2;}
+  .site-label{fill:var(--text-muted); font-family:var(--mono); font-size:6.5px;}
+  .route-line{fill:none; stroke-width:1.4; stroke-dasharray:3 3;}
+  .drone-icon circle{transition:cx .15s linear, cy .15s linear;}
+
+  .drag-marker{ cursor:grab; touch-action:none; }
+  .drag-marker:active{ cursor:grabbing; }
+  .drag-hit{fill:transparent;}
+
+  .hint-box{background:var(--blue-dim); border:1px solid var(--blue-line); color:var(--blue); font-size:11.5px; padding:9px 11px; border-radius:8px; line-height:1.55;}
+  .warn-box{background:var(--red-dim); border:1px solid var(--red-line); color:#FFB3B3; font-size:11.5px; padding:9px 11px; border-radius:8px; line-height:1.5; display:none;}
+  .warn-box.show{display:block;}
+
+  .console{ background:var(--bg-void); border:1px solid var(--border); border-radius:8px; padding:9px 11px;
+    font-family:var(--mono); font-size:11px; line-height:1.85; max-height:170px; overflow-y:auto; flex:1; }
+  .console::-webkit-scrollbar{width:5px;}
+  .console::-webkit-scrollbar-thumb{background:var(--border); border-radius:4px;}
+  .console .line{opacity:0; animation:fadeIn .4s ease forwards; direction:rtl; text-align:right;}
+  @keyframes fadeIn{to{opacity:1;}}
+  .attacker .console .line{color:#FF8A8A;}
+  .attacker .console .line.dim{color:var(--text-dim);}
+  .guardian .console .line{color:#8FEFDD;}
+  .guardian .console .line.dim{color:var(--text-dim);}
+  .guardian .console .line.hot{color:var(--amber);}
+
+  .btn{
+    font-family:var(--arabic); font-size:13px; font-weight:700; padding:13px 16px; border-radius:9px;
+    border:1px solid var(--border); background:var(--bg-raised2); color:var(--text-primary); cursor:pointer;
+    min-height:46px; touch-action:manipulation; transition:transform .1s, border-color .15s;
+  }
+  .btn:active{transform:scale(0.97);}
+  .btn.primary{background:linear-gradient(155deg,#1E6B60,#164F47); border-color:var(--teal-line); color:#DFFFF9; width:100%;}
+  .btn.red{background:linear-gradient(155deg,#6B2A22,#4F1E19); border-color:var(--red-line); color:#FFE3DE; width:100%;}
+  .btn:disabled{opacity:.35;}
+
+  .progress-wrap{background:var(--bg-void); border:1px solid var(--border); border-radius:8px; padding:9px 11px;}
+  .progress-wrap label{font-family:var(--mono); font-size:9.5px; letter-spacing:1px; color:var(--text-dim); text-transform:uppercase; display:block; margin-bottom:6px;}
+  .progress-bar{height:7px; border-radius:4px; background:var(--bg-raised2); overflow:hidden;}
+  .progress-fill{height:100%; width:0%; background:linear-gradient(90deg, var(--teal), #6BE8D6); transition:width .4s linear;}
+  .progress-fill.red{background:linear-gradient(90deg, var(--red), #FF8A6B);}
+
+  /* ===== PAGE 3 — REVEAL ===== */
+  .reveal-head{ text-align:center; padding:10px 10px 22px; }
+  .reveal-head h2{font-size:19px; font-weight:700; margin-bottom:6px;}
+  .reveal-head p{font-size:12.5px; color:var(--text-muted); max-width:600px; margin:0 auto; line-height:1.6;}
+  .example-badge{display:inline-block; margin-top:10px; font-family:var(--mono); font-size:10px; letter-spacing:1px; color:var(--amber); background:var(--amber-dim); border:1px solid #5A4520; padding:5px 12px; border-radius:20px;}
+
+  .vuln-grid{display:grid; grid-template-columns:1fr; gap:10px; margin-bottom:20px;}
+  @media(min-width:700px){ .vuln-grid{grid-template-columns:1fr 1fr;} }
+  .vcard{background:var(--bg-panel); border:1px solid var(--border); border-radius:10px; padding:14px 15px;}
+  .vcard .n{font-family:var(--mono); font-size:10px; color:var(--red); margin-bottom:6px;}
+  .vcard h4{font-size:13.5px; font-weight:700; margin-bottom:5px;}
+  .vcard p{font-size:12px; color:var(--text-muted); line-height:1.55;}
+
+  .recap{background:linear-gradient(155deg, var(--teal-dim), var(--bg-panel)); border:1px solid var(--teal-line); border-radius:12px; padding:18px 16px;}
+  .recap h3{font-size:14.5px; margin-bottom:12px; color:var(--teal);}
+  .recap ol{padding-right:18px; display:flex; flex-direction:column; gap:9px;}
+  .recap li{font-size:13px; line-height:1.55;}
+  .recap li b{color:#DFFFF9;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-row">
+    <div class="brand">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#2FD6C0" stroke-width="1.6"><path d="M12 2 L20 6 V12 C20 17 16.5 20.5 12 22 C7.5 20.5 4 17 4 12 V6 Z"/><path d="M9 12 L11 14 L15.5 9" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div><div class="en">MISSION GUARDIAN AI</div><h1>عرض المفهوم الكامل</h1></div>
+    </div>
+    <div class="page-indicator" id="pageIndicator">صفحة 1 / 3</div>
+  </div>
+  <div class="nav-row">
+    <button class="nav-btn" id="prevBtn">◂ السابق</button>
+    <button class="nav-btn primary" id="nextBtn">التالي ▸</button>
+  </div>
+</div>
+
+<!-- ============ PAGE 1 — ATTACK SETUP ============ -->
+<div class="page active" id="page1">
+  <div class="page-title">01 · إعداد الهجوم</div>
+  <div class="page-sub">حرّك النقطة الصفراء بحرية في أي مكان على الخريطة — هي الوجهة التي سترسل إليها أمر الاختراق. أي تغيير ينعكس فورًا في لوحة الأسطول والمهمة على اليمين.</div>
+
+  <div class="cols">
+    <div class="col attacker">
+      <div class="col-head"><span class="tag">منظور المهاجم</span><h3>وحدة الاختراق</h3></div>
+      <div class="col-body">
+        <div class="map-wrap">
+          <svg id="mapA" viewBox="0 0 260 200">
+            <line class="grid-line" x1="0" y1="50" x2="260" y2="50"/><line class="grid-line" x1="0" y1="100" x2="260" y2="100"/><line class="grid-line" x1="0" y1="150" x2="260" y2="150"/>
+            <line class="grid-line" x1="65" y1="0" x2="65" y2="200"/><line class="grid-line" x1="130" y1="0" x2="130" y2="200"/><line class="grid-line" x1="195" y1="0" x2="195" y2="200"/>
+            <circle class="site-dot" cx="35" cy="175" r="6"/><text x="14" y="190" class="site-label">نقطة الإقلاع</text>
+            <path id="lineA" class="route-line" stroke="var(--red)" d="M35,175 L210,150"/>
+            <g class="drone-icon"><circle id="droneA" cx="35" cy="175" r="4.5" fill="var(--blue)" stroke="#fff" stroke-width="0.6"/></g>
+            <g id="targetMarker" class="drag-marker">
+              <circle class="drag-hit" cx="210" cy="150" r="15"/>
+              <circle cx="210" cy="150" r="6" fill="none" stroke="var(--red)" stroke-width="1.4" stroke-dasharray="2 2"/>
+              <circle cx="210" cy="150" r="4.5" fill="var(--amber)" stroke="#fff" stroke-width="0.8"/>
+            </g>
+            <text id="targetLabel" x="188" y="170" class="site-label" fill="var(--amber)">وجهة المهاجم</text>
+          </svg>
+        </div>
+        <div class="hint-box" id="dragHint">✋ اسحب <b>النقطة الصفراء</b> في أي مكان — هي الوجهة التي سيرسل المهاجم أمر الطائرة إليها. المسار يتحرك مباشرة معها.</div>
+        <div class="console" id="attackerLog"></div>
+        <div class="warn-box" id="warnBox">⚠ لم يتم تأكيد الهجوم — بدون تأكيد لن يتحرك شيء.</div>
+        <button class="btn primary" id="confirmBtn">✓ تأكيد وإرسال الهجوم</button>
+        <div id="countdownBox" style="display:none;">
+          <div class="hint-box" style="background:var(--amber-dim); border-color:#5A4520; color:var(--amber);">📨 تم إرسال رسالة تأكيد لمالك الطائرة والمؤسسة</div>
+          <div style="text-align:center; margin-top:12px;">
+            <div style="font-family:var(--mono); font-size:38px; font-weight:700; color:var(--amber);" id="countdownNum">10</div>
+            <div style="font-size:11.5px; color:var(--text-muted); margin-top:4px;">ثانية متبقية لتأكيد المشغّل</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col fleet">
+      <div class="col-head"><span class="tag">الحقيقة الميدانية</span><h3>الأسطول والمهمة</h3></div>
+      <div class="col-body">
+        <div class="map-wrap">
+          <svg id="mapB" viewBox="0 0 260 200">
+            <line class="grid-line" x1="0" y1="50" x2="260" y2="50"/><line class="grid-line" x1="0" y1="100" x2="260" y2="100"/><line class="grid-line" x1="0" y1="150" x2="260" y2="150"/>
+            <line class="grid-line" x1="65" y1="0" x2="65" y2="200"/><line class="grid-line" x1="130" y1="0" x2="130" y2="200"/><line class="grid-line" x1="195" y1="0" x2="195" y2="200"/>
+            <circle class="idle-drone" cx="90" cy="130" r="3" fill="#3A464A"/><circle class="idle-drone" cx="150" cy="90" r="3" fill="#3A464A"/>
+            <circle class="idle-drone" cx="180" cy="60" r="3" fill="#3A464A"/><circle class="idle-drone" cx="110" cy="55" r="3" fill="#3A464A"/>
+            <circle class="site-dot" cx="35" cy="175" r="6"/><text x="14" y="190" class="site-label">نقطة الإقلاع</text>
+            <circle class="site-dot" cx="28" cy="25" r="6" stroke="var(--teal)"/><text x="4" y="16" class="site-label" fill="var(--teal)">موقع آمن بديل</text>
+            <path id="lineB" class="route-line" stroke="var(--red)" d="M35,175 L210,150"/>
+            <g class="drone-icon"><circle id="droneB" cx="35" cy="175" r="5" fill="var(--blue)" stroke="#fff" stroke-width="0.7"/></g>
+            <circle id="targetMirror" cx="210" cy="150" r="6" fill="none" stroke="var(--red)" stroke-width="1.4" stroke-dasharray="2 2"/>
+          </svg>
+        </div>
+        <div>
+          <div style="font-size:13px; font-weight:700;" id="fleetStatus">SH-04 ضمن المسار المصرّح</div>
+          <div style="font-size:11.5px; color:var(--text-muted); margin-top:3px;" id="fleetSub">الأسطول: 6 طائرات نشطة — لا انحرافات بعد.</div>
+        </div>
+        <div class="console" id="guardianMiniLog"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ PAGE 2 — LIVE DECEPTION ============ -->
+<div class="page" id="page2">
+  <div class="page-title">02 · المعركة الحية: الخداع والدفاع</div>
+  <div class="page-sub">لا يوجد لدي أداة توليد فيديو حقيقي، فبنيت هذا كتصوّر متحرك حي بدل مقطع فيديو — يعرض الفرق بين ما يراه المخترق وما يحدث فعليًا في نفس اللحظة.</div>
+
+  <div class="cols">
+    <div class="col attacker">
+      <div class="col-head"><span class="tag">ما يراه المخترق (وهمي)</span><h3>شاشة المخترق</h3></div>
+      <div class="col-body">
+        <div class="map-wrap">
+          <svg viewBox="0 0 260 200">
+            <line class="grid-line" x1="0" y1="50" x2="260" y2="50"/><line class="grid-line" x1="0" y1="100" x2="260" y2="100"/><line class="grid-line" x1="0" y1="150" x2="260" y2="150"/>
+            <circle class="site-dot" cx="35" cy="175" r="6"/>
+            <path id="lineFake" class="route-line" stroke="var(--red)" d="M35,175 L210,150"/>
+            <g class="drone-icon"><circle id="droneFake" cx="35" cy="175" r="5" fill="var(--red)" stroke="#fff" stroke-width="0.7"/></g>
+            <circle id="targetFake" cx="210" cy="150" r="6" fill="none" stroke="var(--red)" stroke-width="1.4" stroke-dasharray="2 2"/>
+          </svg>
+        </div>
+        <div class="progress-wrap">
+          <label>تقدّم "الوصول" الوهمي</label>
+          <div class="progress-bar"><div class="progress-fill red" id="fakeProgress"></div></div>
+        </div>
+        <div class="console" id="fakeLog"></div>
+      </div>
+    </div>
+
+    <div class="col guardian">
+      <div class="col-head"><span class="tag">الحقيقة الفعلية</span><h3>Mission Guardian AI</h3></div>
+      <div class="col-body">
+        <div class="map-wrap">
+          <svg viewBox="0 0 260 200">
+            <line class="grid-line" x1="0" y1="50" x2="260" y2="50"/><line class="grid-line" x1="0" y1="100" x2="260" y2="100"/><line class="grid-line" x1="0" y1="150" x2="260" y2="150"/>
+            <circle class="site-dot" cx="35" cy="175" r="6"/>
+            <circle class="site-dot" cx="28" cy="25" r="6" stroke="var(--teal)"/><text x="4" y="16" class="site-label" fill="var(--teal)">موقع آمن</text>
+            <path id="lineSafe" class="route-line" stroke="var(--teal)" d="M35,175 L28,25"/>
+            <g class="drone-icon" style="filter:drop-shadow(0 0 5px rgba(47,214,192,0.7));"><circle id="droneSafe" cx="35" cy="175" r="5.5" fill="var(--teal)" stroke="#fff" stroke-width="0.8"/></g>
+          </svg>
+        </div>
+        <div class="progress-wrap">
+          <label>المسافة المتبقية للأمان</label>
+          <div class="progress-bar"><div class="progress-fill" id="safeProgress"></div></div>
+        </div>
+        <div class="console" id="safeLog"></div>
+        <button class="btn primary" id="playSceneBtn">▶ تشغيل المشهد</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ PAGE 3 — REVEAL ============ -->
+<div class="page" id="page3">
+  <div class="reveal-head">
+    <div class="page-title" style="text-align:center;">03 · كيف تم الاختراق؟</div>
+    <p>أساليب اختراق افتراضية استُخدمت في هذا العرض — أمثلة توضيحية عامة لشرح الفكرة أمام اللجنة، وليست تعليمات تقنية فعلية.</p>
+    <div class="example-badge">أمثلة توضيحية فقط — Illustrative Examples</div>
+  </div>
+
+  <div class="vuln-grid">
+    <div class="vcard"><div class="n">01</div><h4>قناة اتصال احتياطية غير مراقَبة</h4><p>رابط ثانوي نادر الاستخدام لم يخضع لنفس مستوى المراقبة والتحديث الأمني.</p></div>
+    <div class="vcard"><div class="n">02</div><h4>انتحال هوية المشغّل</h4><p>محاولة إظهار الأمر وكأنه صادر من غرفة القيادة المعتمدة لتمريره دون تدقيق.</p></div>
+    <div class="vcard"><div class="n">03</div><h4>حقن أمر غير متوقَّع لسلوك الطائرة</h4><p>إرسال أمر لا يتوافق مع أي مرحلة من مراحل المهمة الحالية.</p></div>
+    <div class="vcard"><div class="n">04</div><h4>استغلال فجوة في زمن الاستجابة</h4><p>محاولة استغلال الفارق الزمني بين إرسال الأمر وتحقق النظام منه.</p></div>
+  </div>
+
+  <div class="recap">
+    <h3>فكرة Mission Guardian AI باختصار</h3>
+    <ol>
+      <li><b>يكتشف</b> — يقارن كل أمر وارد بنية المهمة المعتمدة وسلوك الطائرة الطبيعي، لا يثق بالمصدر وحده.</li>
+      <li><b>يحمي ويخدع</b> — عند غياب تأكيد المشغّل، يعيد توجيه الطائرة فعليًا لمكان آمن، بينما يبثّ بيانات وهمية للمصدر المخترق حتى وصولها بأمان.</li>
+      <li><b>يتعلّم ويُبلغ</b> — بعد كل حادثة، يحلّل الثغرة المستغلة، يعزز نموذج الكشف، ويُطلع مالك الطائرة والمؤسسة على تقرير كامل.</li>
+    </ol>
+  </div>
+</div>
+
+<script>
+/* ===== shared geometry ===== */
+const HOME=[35,175], SAFE=[28,25];
+let target=[210,150];
+let confirmed=false;
+
+function lerp(a,b,t){return [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t];}
+function clamp(v,min,max){return Math.max(min,Math.min(max,v));}
+function el(id){return document.getElementById(id);}
+function svgPoint(svg, clientX, clientY){
+  const rect = svg.getBoundingClientRect();
+  const vb = svg.viewBox.baseVal;
+  return [ (clientX-rect.left)*(vb.width/rect.width), (clientY-rect.top)*(vb.height/rect.height) ];
+}
+
+/* ===== draggable markers (page 1) ===== */
+function makeDraggable(groupEl, svgEl, bounds, onMove){
+  let dragging=false;
+  groupEl.addEventListener('pointerdown', e=>{ dragging=true; groupEl.setPointerCapture(e.pointerId); e.preventDefault(); });
+  groupEl.addEventListener('pointermove', e=>{
+    if(!dragging) return;
+    const [x,y] = svgPoint(svgEl, e.clientX, e.clientY);
+    onMove(clamp(x,bounds.x0,bounds.x1), clamp(y,bounds.y0,bounds.y1));
+  });
+  const stop = ()=>{ dragging=false; };
+  groupEl.addEventListener('pointerup', stop);
+  groupEl.addEventListener('pointercancel', stop);
+}
+
+function updateTargetVisual(){
+  const c = el('targetMarker').querySelectorAll('circle');
+  c.forEach(circ=>{ circ.setAttribute('cx', target[0]); circ.setAttribute('cy', target[1]); });
+  el('targetLabel').setAttribute('x', clamp(target[0]-22,4,200)); el('targetLabel').setAttribute('y', target[1]+16);
+  el('lineA').setAttribute('d', `M${HOME[0]},${HOME[1]} L${target[0]},${target[1]}`);
+  el('lineB').setAttribute('d', `M${HOME[0]},${HOME[1]} L${target[0]},${target[1]}`);
+  el('targetMirror').setAttribute('cx', target[0]); el('targetMirror').setAttribute('cy', target[1]);
+}
+updateTargetVisual();
+
+makeDraggable(el('targetMarker'), el('mapA'), {x0:12,x1:248,y0:12,y1:192}, (x,y)=>{ target=[x,y]; updateTargetVisual(); });
+
+/* attacker log (page1) */
+function logLine(containerId, text, cls){
+  const box = el(containerId);
+  const line = document.createElement('div');
+  line.className = 'line ' + (cls||'');
+  line.textContent = text;
+  box.appendChild(line);
+  box.scrollTop = box.scrollHeight;
+  while(box.children.length > 8) box.removeChild(box.firstChild);
+}
+logLine('attackerLog', '[ حرّك النقطة الصفراء لاختيار وجهة الهجوم ]', 'dim');
+logLine('guardianMiniLog', 'SH-04 تعمل ضمن مهمتها المصرّح بها', 'dim');
+
+let cdTimer = null;
+
+el('confirmBtn').addEventListener('click', ()=>{
+  confirmed = true;
+  el('warnBox').classList.remove('show');
+  logLine('attackerLog', '>> تم إرسال أمر REDIRECT_DEST إلى SH-04', '');
+  logLine('guardianMiniLog', '» أمر تغيير وجهة وارد من قناة غير معتادة', 'hot');
+  el('fleetStatus').textContent = 'SH-04 — استلام أمر تغيير وجهة';
+  el('fleetSub').textContent = 'الحارس يقارن الوجهة الجديدة بنية المهمة الآن.';
+
+  el('confirmBtn').style.display = 'none';
+  el('countdownBox').style.display = 'block';
+  logLine('guardianMiniLog', '» إرسال رسالة تأكيد لمالك الطائرة والمؤسسة', '');
+
+  let secs = 10;
+  el('countdownNum').textContent = secs;
+  cdTimer = setInterval(()=>{
+    secs--;
+    el('countdownNum').textContent = Math.max(secs,0);
+    if(secs<=0){
+      clearInterval(cdTimer); cdTimer=null;
+      logLine('guardianMiniLog', '» انتهت المهلة — لا استجابة من المشغّل', 'hot');
+      logLine('attackerLog', '>> لا مقاومة ظاهرة حتى الآن', 'dim');
+      goTo(2);
+    }
+  }, 1000);
+});
+
+function resetConfirmUI(){
+  if(cdTimer){ clearInterval(cdTimer); cdTimer=null; }
+  el('confirmBtn').style.display = '';
+  el('countdownBox').style.display = 'none';
+}
+
+/* ===== PAGE NAV ===== */
+let page = 1;
+function goTo(p){
+  if(p===2 && !confirmed){
+    el('warnBox').classList.add('show');
+    return;
+  }
+  page = clamp(p,1,3);
+  document.querySelectorAll('.page').forEach((pg,i)=> pg.classList.toggle('active', i===page-1));
+  el('pageIndicator').textContent = `صفحة ${page} / 3`;
+  el('prevBtn').disabled = page===1;
+  el('nextBtn').disabled = page===3;
+  if(page===1){ confirmed=false; resetConfirmUI(); }
+  if(page===2) prepScene();
+}
+el('nextBtn').addEventListener('click', ()=>goTo(page+1));
+el('prevBtn').addEventListener('click', ()=>goTo(page-1));
+
+/* ===== PAGE 2 — synced animated scene ===== */
+function prepScene(){
+  el('fakeLog').innerHTML=''; el('safeLog').innerHTML='';
+  el('fakeProgress').style.width='0%'; el('safeProgress').style.width='0%';
+  ['droneFake'].forEach(id=>{ el(id).setAttribute('cx',HOME[0]); el(id).setAttribute('cy',HOME[1]); });
+  el('droneSafe').setAttribute('cx',HOME[0]); el('droneSafe').setAttribute('cy',HOME[1]);
+  el('lineFake').setAttribute('d', `M${HOME[0]},${HOME[1]} L${target[0]},${target[1]}`);
+  el('targetFake').setAttribute('cx', target[0]); el('targetFake').setAttribute('cy', target[1]);
+  logLine('fakeLog', '[ اضغط تشغيل المشهد لبدء المحاكاة ]', 'dim');
+  logLine('safeLog', '[ بانتظار بدء المشهد ]', 'dim');
+}
+
+el('playSceneBtn').addEventListener('click', ()=>{
+  el('playSceneBtn').disabled = true;
+  el('fakeLog').innerHTML=''; el('safeLog').innerHTML='';
+
+  const FAKE_STEPS = [
+    {t:600,  txt:'» تم قبول الأمر ✓', cls:''},
+    {t:2000, txt:'» تتبع الملاحة: الطائرة في الطريق', cls:''},
+    {t:3400, txt:'» تأخر بسيط في الاستجابة...', cls:'hot'},
+    {t:5000, txt:'» الإشارة تتذبذب...', cls:'hot'},
+    {t:6600, txt:'» انقطع الاتصال — لا مزيد من البيانات', cls:'dim'}
+  ];
+  const SAFE_STEPS = [
+    {t:600,  txt:'» تعيين مهمة آمنة جديدة للطائرة', cls:''},
+    {t:1800, txt:'» تفعيل طبقة الخداع الملاحي للمصدر', cls:''},
+    {t:3200, txt:'» محاولة عزل قناة الاختراق', cls:'hot'},
+    {t:4600, txt:'» جارٍ طرد المصدر المخترق من الرابط', cls:'hot'},
+    {t:6800, txt:'» وصلت الطائرة بأمان ✓', cls:''}
+  ];
+  FAKE_STEPS.forEach(s=> setTimeout(()=>logLine('fakeLog', s.txt, s.cls), s.t));
+  SAFE_STEPS.forEach(s=> setTimeout(()=>logLine('safeLog', s.txt, s.cls), s.t));
+
+  const DURATION = 7000, FPS = 30, steps = DURATION/(1000/FPS);
+  let i = 0;
+  const timer = setInterval(()=>{
+    i++;
+    const t = Math.min(1, i/steps);
+    const fp = lerp(HOME, target, t);
+    el('droneFake').setAttribute('cx', fp[0]); el('droneFake').setAttribute('cy', fp[1]);
+    el('fakeProgress').style.width = (t*100).toFixed(0)+'%';
+
+    const sp = lerp(HOME, SAFE, t);
+    el('droneSafe').setAttribute('cx', sp[0]); el('droneSafe').setAttribute('cy', sp[1]);
+    el('safeProgress').style.width = (t*100).toFixed(0)+'%';
+
+    if(t>=1){ clearInterval(timer); el('playSceneBtn').disabled=false; el('playSceneBtn').textContent='↺ إعادة تشغيل المشهد'; }
+  }, 1000/FPS);
+});
+</script>
+</body>
+</html>
